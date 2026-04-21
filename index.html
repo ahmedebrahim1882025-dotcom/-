@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>مزرعة أبو أروى - نظام إدارة الدواجن</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Tahoma', system-ui, sans-serif;
+        }
+
+        body {
+            background: #e8f5e9;
+            min-height: 100vh;
+            padding: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .app-container {
+            max-width: 600px;
+            width: 100%;
+            margin: 0 auto;
+            background: white;
+            border-radius: 32px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+            overflow: hidden;
+        }
+
+        /* ========== المحتوى الرئيسي (الجدول) ========== */
+        .main-content {
+            padding: 16px;
+            display: block;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #2e7d32;
+        }
+
+        h1 {
+            font-size: 1.2rem;
+            color: #1b5e20;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            border: none;
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-weight: bold;
+            font-size: 0.7rem;
+            cursor: pointer;
+            background: white;
+            transition: all 0.2s ease;
+        }
+
+        .btn-outline {
+            border: 1px solid #2e7d32;
+            color: #2e7d32;
+        }
+
+        .btn-outline:hover {
+            background: #e8f5e9;
+        }
+
+        .btn-red {
+            border: 1px solid #ff9800;
+            color: #bf360c;
+            background: #fff8e1;
+        }
+
+        .btn-red:hover {
+            background: #ffecb3;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 20px;
+            margin: 16px 0;
+            border: 1px solid #ddd;
+            background: white;
+        }
+
+        table {
+            width: 100%;
+            min-width: 580px;
+            border-collapse: collapse;
+            font-size: 0.75rem;
+        }
+
+        th {
+            background: #1b5e20;
+            color: white;
+            padding: 12px 6px;
+            font-weight: bold;
+        }
+
+        td {
+            padding: 8px 5px;
+            text-align: center;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .editable-input {
+            width: 100%;
+            padding: 6px 5px;
+            border-radius: 12px;
+            border: 1px solid #c8e6c9;
+            text-align: center;
+            font-size: 0.7rem;
+            background: #fefef5;
+            transition: 0.15s;
+        }
+
+        .editable-input:focus {
+            outline: none;
+            border-color: #2e7d32;
+            background: white;
+            box-shadow: 0 0 0 2px rgba(46,125,50,0.2);
+        }
+
+        .delete-row {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            color: #d32f2f;
+            padding: 4px 8px;
+            border-radius: 30px;
+            transition: 0.1s;
+        }
+
+        .delete-row:active {
+            transform: scale(0.9);
+        }
+
+        .add-panel {
+            background: #f9fbe7;
+            border-radius: 24px;
+            padding: 16px;
+            margin-top: 16px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+
+        .row-inputs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex: 1;
+            min-width: 80px;
+        }
+
+        .input-group label {
+            font-size: 0.6rem;
+            font-weight: bold;
+            color: #33691e;
+            letter-spacing: 0.3px;
+        }
+
+        .input-group input {
+            padding: 8px 8px;
+            border-radius: 28px;
+            border: 1px solid #c5e1a5;
+            font-size: 0.7rem;
+            background: white;
+            transition: 0.15s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #2e7d32;
+            box-shadow: 0 0 0 2px rgba(46,125,50,0.1);
+        }
+
+        .btn-block {
+            width: 100%;
+            padding: 10px;
+            background: #2e7d32;
+            color: white;
+            border-radius: 40px;
+            border: none;
+            font-weight: bold;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 6px;
+        }
+
+        .btn-block:active {
+            transform: scale(0.98);
+            background: #1b5e20;
+        }
+
+        .empty-msg {
+            text-align: center;
+            padding: 35px;
+            color: #8bc34a;
+            font-size: 0.85rem;
+        }
+
+        footer {
+            font-size: 0.55rem;
+            text-align: center;
+            margin-top: 20px;
+            color: #6b8c42;
+            padding-bottom: 8px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 25px;
+            left: 20px;
+            right: 20px;
+            background: #2e7d32;
+            color: white;
+            padding: 12px;
+            border-radius: 60px;
+            text-align: center;
+            font-size: 0.75rem;
+            opacity: 0;
+            transition: 0.25s ease;
+            pointer-events: none;
+            z-index: 2000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            font-weight: 500;
+        }
+
+        .stats-badge {
+            background: #e8f5e9;
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 0.65rem;
+            color: #2e7d32;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        @media (max-width: 480px) {
+            .btn-group .btn {
+                padding: 5px 10px;
+                font-size: 0.65rem;
+            }
+            .input-group label {
+                font-size: 0.55rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <!-- المحتوى الرئيسي المباشر بدون غلاف وصورة -->
+    <div class="main-content">
+        <div class="header">
+            <div>
+                <h1>🐔 مزرعة أبو أروى للدواجن <span class="
+            </div>
+            <div class="btn-group">
+           
+            </div>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr><th>📆 اليوم</th><th>📅 التاريخ</th><th>🐤 العمر (يوم)</th><th>🌡️ الحرارة (°C)</th><th>📝 ملاحظات</th><th>⚙️ حذف</th></tr>
+                </thead>
+                <tbody id="tableBody">
+                    <tr><td colspan="6" class="empty-msg">➕ أضف بياناتك من الأسفل (عمر، حرارة، ملاحظات)</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="add-panel">
+            <div class="row-inputs">
+                <div class="input-group"><label>📛 اليوم (اختياري)</label><input type="text" id="newDayName" placeholder="مثال: الأحد"></div>
+                <div class="input-group"><label>📅 التاريخ</label><input type="date" id="newDate"></div>
+                <div class="input-group"><label>🐥 العمر (يوم)</label><input type="number" id="newAge" placeholder="5" required></div>
+                <div class="input-group"><label>🌡️ الحرارة</label><input type="number" step="0.5" id="newTemp" placeholder="32.5" required></div>
+            </div>
+            <div class="row-inputs">
+                <div class="input-group" style="flex:2"><label>📋 ملاحظات (علف، دواء، تهوية)</label><input type="text" id="newNote" placeholder="مثال: إضافة فيتامين، تعديل التهوية"></div>
+            </div>
+            <button class="btn-block" id="addRowBtn">➕ إضافة سجل يومي</button>
+        </div>
+        <footer>
+            ✨ اضغط على أي خلية لتعديل البيانات مباشرة | يتم الحفظ تلقائيًا | اسحب الجدول يمين/يسار للمزيد
+        </footer>
+    </div>
+</div>
+<div id="toastMsg" class="toast">✓ تم الحفظ</div>
+
+<script>
+    (function() {
+        // مفتاح التخزين المحلي
+        const STORAGE_KEY = "abo_arwa_poultry_system";
+        let records = [];
+
+        // عناصر DOM
+        const tbody = document.getElementById("tableBody");
+        const addBtn = document.getElementById("addRowBtn");
+        const clearBtn = document.getElementById("clearAllBtn");
+        const exportBtn = document.getElementById("exportBtn");
+        const importBtn = document.getElementById("importBtn");
+        const recordCountSpan = document.getElementById("recordCount");
+        
+        // حقول الإضافة
+        const newDayName = document.getElementById("newDayName");
+        const newDate = document.getElementById("newDate");
+        const newAge = document.getElementById("newAge");
+        const newTemp = document.getElementById("newTemp");
+        const newNote = document.getElementById("newNote");
+        
+        // عنصر الاستيراد المخفي
+        const importFileInput = document.createElement("input");
+        importFileInput.type = "file";
+        importFileInput.accept = ".json";
+        importFileInput.style.display = "none";
+        document.body.appendChild(importFileInput);
+        
+        const toast = document.getElementById("toastMsg");
+
+        // دالة عرض الإشعارات
+        function showMessage(text, isError = false) {
+            toast.textContent = text;
+            toast.style.backgroundColor = isError ? "#c62828" : "#2e7d32";
+            toast.style.opacity = "1";
+            setTimeout(() => { toast.style.opacity = "0"; }, 2200);
+        }
+
+        // حفظ البيانات إلى LocalStorage
+        function saveToLocal() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+            updateRecordCount();
+        }
+
+        // تحديث عداد السجلات
+        function updateRecordCount() {
+            const count = records.length;
+            recordCountSpan.textContent = count + (count === 1 ? " سجل" : " سجل");
+            if (count === 0) {
+                recordCountSpan.style.background = "#fff3e0";
+                recordCountSpan.style.color = "#bf360c";
+            } else {
+                recordCountSpan.style.background = "#e8f5e9";
+                recordCountSpan.style.color = "#2e7d32";
+            }
+        }
+
+        // الحصول على تاريخ اليوم بصيغة YYYY-MM-DD
+        function getCurrentDate() {
+            return new Date().toISOString().split('T')[0];
+        }
+
+        // تحميل البيانات من التخزين
+        function loadData() {
+            const stored = localStorage.getItem(STORAGE_KEY);
+            if (stored) {
+                try {
+                    const parsed = JSON.parse(stored);
+                    if (Array.isArray(parsed)) {
+                        records = parsed;
+                    } else {
+                        records = [];
+                    }
+                } catch(e) {
+                    records = [];
+                    console.warn("خطأ في تحليل البيانات");
+                }
+            } else {
+                // بيانات تجريبية صامتة (لإظهار مثال جذاب ولكن اختياري)
+                records = [];
+                // يمكن تفعيل بيانات نموذجية اختيارية، لكن الأفضل أن يكون فارغًا ليبقى نظيفًا
+                // لو حابب تضيف مثال توضيحي: (اختياري) 
+                if(localStorage.getItem(STORAGE_KEY) === null) {
+                    // لا نضيف بيانات افتراضية حتى لا تزعج المستخدم، لكن نتركها فارغة
+                }
+            }
+            renderTable();
+        }
+
+        // عرض الجدول بالكامل مع إمكانية التعديل المباشر
+        function renderTable() {
+            tbody.innerHTML = "";
+            if (records.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="empty-msg">🐣 لا توجد سجلات بعد، ابدأ بإضافة أول يوم في المزرعة 🐤</td></tr>';
+                updateRecordCount();
+                return;
+            }
+
+            // ترتيب حسب العمر (تصاعدي) ليسهل متابعة اليوم
+            const sorted = [...records].sort((a, b) => (a.age || 0) - (b.age || 0));
+            
+            for (let idx = 0; idx < sorted.length; idx++) {
+                const rec = sorted[idx];
+                const tr = document.createElement("tr");
+                tr.style.transition = "0.1s";
+                
+                // إنشاء الخلايا مع inputs للتعديل المباشر
+                const tdDay = document.createElement("td");
+                const dayInput = document.createElement("input");
+                dayInput.type = "text";
+                dayInput.className = "editable-input";
+                dayInput.value = rec.dayName || "";
+                dayInput.placeholder = "اليوم";
+                tdDay.appendChild(dayInput);
+                
+                const tdDate = document.createElement("td");
+                const dateInput = document.createElement("input");
+                dateInput.type = "date";
+                dateInput.className = "editable-input";
+                dateInput.value = rec.date || "";
+                tdDate.appendChild(dateInput);
+                
+                const tdAge = document.createElement("td");
+                const ageInput = document.createElement("input");
+                ageInput.type = "number";
+                ageInput.className = "editable-input";
+                ageInput.value = rec.age;
+                ageInput.step = "1";
+                tdAge.appendChild(ageInput);
+                
+                const tdTemp = document.createElement("td");
+                const tempInput = document.createElement("input");
+                tempInput.type = "number";
+                tempInput.step = "0.5";
+                tempInput.className = "editable-input";
+                tempInput.value = rec.temp;
+                tdTemp.appendChild(tempInput);
+                
+                const tdNote = document.createElement("td");
+                const noteInput = document.createElement("input");
+                noteInput.type = "text";
+                noteInput.className = "editable-input";
+                noteInput.value = rec.note || "";
+                noteInput.placeholder = "ملاحظات";
+                tdNote.appendChild(noteInput);
+                
+                const tdAction = document.createElement("td");
+                const deleteBtn = document.createElement("button");
+                deleteBtn.innerHTML = "🗑️";
+                deleteBtn.className = "delete-row";
+                deleteBtn.title = "حذف السجل";
+                tdAction.appendChild(deleteBtn);
+                
+                tr.appendChild(tdDay);
+                tr.appendChild(tdDate);
+                tr.appendChild(tdAge);
+                tr.appendChild(tdTemp);
+                tr.appendChild(tdNote);
+                tr.appendChild(tdAction);
+                
+                // أحداث التعديل المباشر
+                dayInput.addEventListener("change", (e) => {
+                    rec.dayName = e.target.value;
+                    saveToLocal();
+                    showMessage("✓ تم تحديث اليوم");
+                });
+                dateInput.addEventListener("change", (e) => {
+                    rec.date = e.target.value;
+                    saveToLocal();
+                    showMessage("✓ تم تحديث التاريخ");
+                });
+                ageInput.addEventListener("change", (e) => {
+                    let newAgeVal = parseInt(e.target.value);
+                    if (isNaN(newAgeVal)) newAgeVal = 0;
+                    rec.age = newAgeVal;
+                    saveToLocal();
+                    // إعادة الترتيب بعد تغيير العمر
+                    renderTable();
+                    showMessage("✓ تم تحديث العمر وإعادة الترتيب");
+                });
+                tempInput.addEventListener("change", (e) => {
+                    let newTempVal = parseFloat(e.target.value);
+                    if (isNaN(newTempVal)) newTempVal = 0;
+                    rec.temp = newTempVal;
+                    saveToLocal();
+                    showMessage("✓ تم تحديث الحرارة");
+                });
+                noteInput.addEventListener("change", (e) => {
+                    rec.note = e.target.value;
+                    saveToLocal();
+                    showMessage("✓ تم تحديث الملاحظات");
+                });
+                
+                // حذف الصف
+                deleteBtn.addEventListener("click", () => {
+                    // نبحث عن فهرس السجل داخل المصفوفة الأصلية (باستخدام معرف فريد مؤقت: المقارنة بالمرجع)
+                    const indexInRecords = records.findIndex(r => r === rec);
+                    if (indexInRecords !== -1) {
+                        if (confirm(`هل تريد حذف سجل "${rec.dayName || `عمر ${rec.age}`}" نهائياً؟`)) {
+                            records.splice(indexInRecords, 1);
+                            renderTable();
+                            saveToLocal();
+                            showMessage("🗑️ تم حذف السجل");
+                        }
+                    } else {
+                        // fallback: البحث عن طريق العمر والتاريخ تقريبًا
+                        const fallbackIndex = records.findIndex(r => r.age === rec.age && r.date === rec.date);
+                        if (fallbackIndex !== -1) {
+                            records.splice(fallbackIndex, 1);
+                            renderTable();
+                            saveToLocal();
+                            showMessage("تم الحذف");
+                        }
+                    }
+                });
+                
+                tbody.appendChild(tr);
+            }
+            updateRecordCount();
+        }
+        
+        // إضافة سجل جديد
+        function addRecord() {
+            let dayNameVal = newDayName.value.trim();
+            let dateVal = newDate.value;
+            let ageVal = parseInt(newAge.value);
+            let tempVal = parseFloat(newTemp.value);
+            let noteVal = newNote.value.trim();
+            
+            // التحقق من المدخلات الأساسية
+            if (isNaN(ageVal) || ageVal === "") {
+                showMessage("❌ الرجاء إدخال العمر (رقم)", true);
+                return;
+            }
+            if (isNaN(tempVal)) {
+                showMessage("❌ الرجاء إدخال درجة الحرارة", true);
+                return;
+            }
+            
+            if (ageVal < 0) {
+                showMessage("⚠️ العمر لا يمكن أن يكون سالباً", true);
+                return;
+            }
+            
+            // إذا لم يتم تحديد التاريخ نستخدم تاريخ اليوم
+            if (!dateVal) {
+                dateVal = getCurrentDate();
+            }
+            
+            // إذا لم يتم إدخال اسم اليوم نقترح "يوم X"
+            if (dayNameVal === "") {
+                dayNameVal = `اليوم ${ageVal}`;
+            }
+            
+            // إضافة السجل
+            const newRecord = {
+                dayName: dayNameVal,
+                date: dateVal,
+                age: ageVal,
+                temp: tempVal,
+                note: noteVal || ""
+            };
+            
+            records.push(newRecord);
+            renderTable();        // يعيد الرسم والترتيب حسب العمر
+            saveToLocal();
+            
+            // مسح الحقول مع الاحتفاظ بالتاريخ الحالي كاقتراح (اختياري)
+            newDayName.value = "";
+            newDate.value = "";
+            newAge.value = "";
+            newTemp.value = "";
+            newNote.value = "";
+            
+            showMessage(`✅ تمت إضافة سجل جديد (العمر: ${ageVal} يوم)`);
+        }
+        
+        // مسح جميع البيانات
+        function clearAllRecords() {
+            if (records.length === 0) {
+                showMessage("📭 لا توجد بيانات للمسح", true);
+                return;
+            }
+            if (confirm("⚠️ تحذير: سيتم مسح جميع سجلات الدواجن نهائياً. هل أنت متأكد؟")) {
+                records = [];
+                renderTable();
+                saveToLocal();
+                showMessage("🗑️ تم مسح جميع السجلات");
+            }
+        }
+        
+        // تصدير البيانات إلى ملف JSON
+        function exportData() {
+            if (records.length === 0) {
+                showMessage("❌ لا توجد بيانات لتصديرها", true);
+                return;
+            }
+            const dataStr = JSON.stringify(records, null, 2);
+            const blob = new Blob([dataStr], {type: "application/json"});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            const timestamp = new Date().toISOString().slice(0,19).replace(/:/g, "-");
+            a.download = `mazraat_abo_arwa_${timestamp}.json`;
+            a.href = url;
+            a.click();
+            URL.revokeObjectURL(url);
+            showMessage(`📁 تم تصدير ${records.length} سجل بنجاح`);
+        }
+        
+        // استيراد البيانات من ملف JSON
+        function importData(file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (Array.isArray(imported)) {
+                        // التحقق من البنية الأساسية لكل عنصر (على الأقل age, temp)
+                        let validCount = 0;
+                        for (let item of imported) {
+                            if (item && typeof item === 'object' && (item.age !== undefined || item.temp !== undefined)) {
+                                // إصلاح الحقول المفقودة
+                                if (item.age === undefined) item.age = 0;
+                                if (item.temp === undefined) item.temp = 0;
+                                if (item.dayName === undefined) item.dayName = "";
+                                if (item.date === undefined) item.date = getCurrentDate();
+                                if (item.note === undefined) item.note = "";
+                                validCount++;
+                            } else {
+                                // تجاهل العناصر غير الصالحة
+                                continue;
+                            }
+                        }
+                        if (validCount > 0) {
+                            records = imported.filter(item => item && typeof item === 'object');
+                            renderTable();
+                            saveToLocal();
+                            showMessage(`📂 استيراد ناجح: ${records.length} سجل`);
+                        } else {
+                            showMessage("الملف لا يحتوي على بيانات صالحة (العمر/الحرارة)", true);
+                        }
+                    } else {
+                        throw new Error("تنسيق غير صحيح");
+                    }
+                } catch(err) {
+                    console.error(err);
+                    showMessage("❌ خطأ: الملف غير متوافق أو تالف", true);
+                }
+            };
+            reader.onerror = () => {
+                showMessage("فشل قراءة الملف", true);
+            };
+            reader.readAsText(file);
+        }
+        
+        // إعداد حدث الاستيراد عبر زر الاستيراد
+        function setupImportListener() {
+            importBtn.addEventListener("click", () => {
+                importFileInput.click();
+            });
+            importFileInput.addEventListener("change", (e) => {
+                if (e.target.files && e.target.files.length > 0) {
+                    importData(e.target.files[0]);
+                    importFileInput.value = ""; // إعادة تعيين الحقل
+                }
+            });
+        }
+        
+        // إضافة حدث إدخال سريع بالضغط على Enter في أي حقل (اختياري)
+        function bindEnterToAdd() {
+            const inputs = [newDayName, newDate, newAge, newTemp, newNote];
+            inputs.forEach(input => {
+                if (input) {
+                    input.addEventListener("keypress", (e) => {
+                        if (e.key === "Enter") {
+                            e.preventDefault();
+                            addRecord();
+                        }
+                    });
+                }
+            });
+        }
+        
+        // تهيئة التطبيق
+        function init() {
+            loadData();
+            addBtn.addEventListener("click", addRecord);
+            clearBtn.addEventListener("click", clearAllRecords);
+            exportBtn.addEventListener("click", exportData);
+            setupImportListener();
+            bindEnterToAdd();
+            // تعيين تاريخ اليوم كقيمة افتراضية لحقل التاريخ ليسهل على المستخدم
+            if (newDate) {
+                newDate.value = getCurrentDate();
+            }
+        }
+        
+        init();
+    })();
+</script>
+</body>
+</html>
